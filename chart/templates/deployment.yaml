@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "demo-service.fullname" . }}
+  labels:
+    {{- include "demo-service.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "demo-service.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "demo-service.selectorLabels" . | nindent 8 }}
+      annotations:
+        # Env vars from a ConfigMap are only read at container start. Hashing
+        # the ConfigMap here makes `helm upgrade` roll the pods whenever
+        # config.appName / config.version change.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          env:
+            - name: PORT
+              value: {{ .Values.containerPort | quote }}
+            # The app reads APP_NAME / VERSION from files here first. Unlike
+            # env vars, a mounted ConfigMap is refreshed by the kubelet, so a
+            # `kubectl patch configmap` reaches GET / without a restart.
+            - name: CONFIG_DIR
+              value: /etc/demo-service/config
+            - name: APP_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "demo-service.fullname" . }}
+                  key: APP_NAME
+            - name: VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "demo-service.fullname" . }}
+                  key: VERSION
+          ports:
+            - name: http
+              containerPort: {{ .Values.containerPort }}
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            # Whole-directory mount, NOT subPath: subPath mounts are never
+            # updated when the ConfigMap changes.
+            - name: config
+              mountPath: /etc/demo-service/config
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "demo-service.fullname" . }}

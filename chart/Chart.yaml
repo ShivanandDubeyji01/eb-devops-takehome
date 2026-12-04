@@ -1,0 +1,6 @@
+apiVersion: v2
+name: demo-service
+description: Small Python HTTP service for the Enterprise Bot DevOps take-home
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

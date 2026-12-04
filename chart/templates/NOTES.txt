@@ -1,0 +1,7 @@
+{{ include "demo-service.fullname" . }} is installed in namespace {{ .Release.Namespace }} with {{ .Values.replicaCount }} replica(s).
+
+Check it:
+  kubectl -n {{ .Release.Namespace }} get pods,svc,ingress
+{{- if .Values.ingress.enabled }}
+  curl -H "Host: {{ .Values.ingress.host }}" http://localhost/
+{{- end }}

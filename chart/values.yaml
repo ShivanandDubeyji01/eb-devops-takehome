@@ -1,0 +1,66 @@
+# Number of pods. 2 so one can restart (node drain, rollout) while the other
+# keeps serving.
+replicaCount: 2
+
+image:
+  # Built locally and loaded into kind by setup.sh (no registry involved).
+  repository: demo-service
+  tag: "1.0.0"
+  # IfNotPresent: the image only exists inside the kind node, so Always would
+  # try to pull from Docker Hub and fail.
+  pullPolicy: IfNotPresent
+
+# Rendered into the ConfigMap and exposed to the container as env vars.
+config:
+  appName: demo-service
+  version: "1.0.0"
+
+# Port the Python process listens on (the image sets PORT=8080).
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  host: demo.local
+  path: /
+
+# Measured with `docker stats` (4 Dec 2026): the running process uses about
+# 13 MiB and almost no CPU once started. See README for the reasoning behind
+# each number.
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+probes:
+  readiness:
+    initialDelaySeconds: 2
+    periodSeconds: 5
+    timeoutSeconds: 2
+    failureThreshold: 3
+  liveness:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 2
+    failureThreshold: 3
+
+# Matches the non-root user baked into the image (UID/GID 10001).
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
