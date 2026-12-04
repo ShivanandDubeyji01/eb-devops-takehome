@@ -1,0 +1,5 @@
+# Allow-list: send only what the build needs to the Docker daemon.
+# Everything else (git metadata, caches, local env files) stays out.
+*
+!app.py
+!test_app.py

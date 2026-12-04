@@ -1,0 +1,4 @@
+# Always store and check out text files with LF endings, even on Windows,
+# so shell scripts keep working inside WSL / Linux.
+* text=auto eol=lf
+*.sh text eol=lf
