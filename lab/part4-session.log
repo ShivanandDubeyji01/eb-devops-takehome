@@ -2316,3 +2316,31 @@ pod "apitest2" deleted from debug-lab namespace
 [?2004lexit
 
 Script done on 2026-12-04 16:49:05+00:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-05 02:49:05+00:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="120" LINES="30"]
+[?2004h]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ kubectl get nodes
+[?2004lE1205 02:49:17.996133     590 memcache.go:381] "Couldn't get current server API group list" err="Get \"https://127.0.0.1:44827/api?timeout=32s\": dial tcp 127.0.0.1:44827: connect: connection refused"
+E1205 02:49:17.996983     590 memcache.go:381] "Couldn't get current server API group list" err="Get \"https://127.0.0.1:44827/api?timeout=32s\": dial tcp 127.0.0.1:44827: connect: connection refused"
+E1205 02:49:17.998549     590 memcache.go:381] "Couldn't get current server API group list" err="Get \"https://127.0.0.1:44827/api?timeout=32s\": dial tcp 127.0.0.1:44827: connect: connection refused"
+E1205 02:49:17.999157     590 memcache.go:381] "Couldn't get current server API group list" err="Get \"https://127.0.0.1:44827/api?timeout=32s\": dial tcp 127.0.0.1:44827: connect: connection refused"
+E1205 02:49:18.001776     590 memcache.go:381] "Couldn't get current server API group list" err="Get \"https://127.0.0.1:44827/api?timeout=32s\": dial tcp 127.0.0.1:44827: connect: connection refused"
+The connection to the server 127.0.0.1:44827 was refused - did you specify the right host or port?
+[?2004h]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ [K]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ ./scenario.sh verify
+[?2004l==> verifying goal state in namespace debug-lab
+  [31mFAIL[0m  migrate Job has not completed (does it exist? did the chart even install cleanly?)
+  [31mFAIL[0m  deployment backend: 0/? ready
+  [31mFAIL[0m  deployment gateway: 0/? ready
+  [31mFAIL[0m  deployment worker: 0/? ready
+  [31mFAIL[0m  deployment reporter: 0/? ready
+  [31mFAIL[0m  deployment metrics: 0/? ready
+  [32mPASS[0m  no pods in CrashLoopBackOff
+  [31mFAIL[0m  ServiceAccount debug-lab/reporter cannot list pods
+  [31mFAIL[0m  backend does not answer on http://backend:8080/healthz
+  [31mFAIL[0m  gateway /status does not report backend=ok
+  [31mFAIL[0m  reporter /report does not return a pod count
+
+[31m10 check(s) failing[0m, 1 passing. Keep digging — every failure is a symptom.
+[?2004h]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ kubectl -n debug-lab run hdrtest --rm -i --restart=Never --image=curlimages/curl:8.11.1 --overrides='{"spec":{"serviceAccountName":"reporter"}}' --command -- sh -c 'S=/var/run/secrets/kubernetes.io/serviceaccount; for L in 1 100; do echo "== limit=$L"; curl -sS --http1.1 --cacert $S/ca.crt -H "Authorization: Bearer $(cat $S/token)" "https://kubernetes.default.svc/api/v1/namespaces/debug-lab/pods?limit=$L" -D - -o /dev/null | grep -iE "^HTTP|content-length|transfer-encoding|content-encoding"; done'
+[?2004lE1205 02:50:00.923483     704 memcache.go:381] "Couldn't get current server API group list" err="Get \"https://127.0.0.1:44827/api?timeout=32s\": dial tcp 127.0.0.1:44827: connect: connection refused"
+The connection to the server 127.0.0.1:44827 was refused - did you specify the right host or port?
+[?2004h]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ 
+Script done on 2026-12-05 02:50:39+00:00 [COMMAND_EXIT_CODE="0"]
