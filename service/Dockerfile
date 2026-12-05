@@ -21,11 +21,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8080
 
-# Dedicated unprivileged user with a fixed numeric UID, so Kubernetes
-# runAsNonRoot can verify it without looking up a user name.
-RUN groupadd --system --gid 10001 app \
+# 1. Apply Debian security updates. The pinned base digest was still the
+#    newest python:3.13-slim-trixie build on 5 Dec 2026, but Trivy found fixed
+#    HIGH/CRITICAL CVEs in it (openssl, libzstd, ...). Trade-off: the build is
+#    no longer bit-for-bit reproducible; in production a bot would bump the
+#    base digest as soon as upstream rebuilds.
+# 2. Dedicated unprivileged user with a fixed numeric UID, so Kubernetes
+#    runAsNonRoot can verify it without looking up a user name.
+# 3. Remove pip: the app has no dependencies, and pip's bundled libraries
+#    (urllib3, msgpack, ...) were the Python findings in the same scan.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home \
-            --shell /usr/sbin/nologin app
+            --shell /usr/sbin/nologin app \
+ && python -m pip uninstall --yes pip
 
 WORKDIR /app
 # Owned by root with mode 0444 (read-only for everyone): the process cannot

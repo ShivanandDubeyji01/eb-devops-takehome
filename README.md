@@ -107,6 +107,18 @@ exact problem was defect 2 in the lab). `app.py` is copied with `--chmod=0444`:
 building from a Windows/WSL checkout otherwise produces a world-writable 0777 file.
 `.dockerignore` is an allow-list.
 
+**Security patching in the image.** The first CI run failed the Trivy gate with
+12 fixable HIGH/CRITICAL findings: 7 in Debian packages (e.g. openssl, libzstd)
+and 5 in pip's bundled libraries (urllib3, msgpack, setuptools). The pinned base
+digest was still the newest `python:3.13-slim-trixie` build, so a newer base
+wasn't available. Two changes in the runtime stage: `apt-get upgrade` applies
+Debian's fixes at build time, and pip is uninstalled because the app has no
+dependencies and never needs it at runtime. Local re-scan: `debian 13.8: 0`
+findings, no Python packages left, `trivy exit=0`. The trade-off is that
+`apt-get upgrade` makes builds less reproducible (two builds on different days
+can differ); in production I'd have Renovate/Dependabot bump the base digest
+as soon as upstream rebuilds.
+
 **Pod security:** non-root, read-only root filesystem, all Linux capabilities
 dropped, no privilege escalation, `RuntimeDefault` seccomp, and no
 service-account token mounted (the app never calls the Kubernetes API).
@@ -193,6 +205,11 @@ probe restarts healthy pods that are just slow, for example under load.
     I measured 13.38 MiB with `docker stats` and corrected it.
   - Small mistakes in the suggested commands that I hit and fixed while running
     them (e.g. Docker rejects 1-character container names).
+- **CI (bonus):** Claude wrote the workflow. Its first run failed the Trivy
+  scan with 12 fixable findings; I read the report, confirmed there was no newer
+  base image (`docker pull` returned the same digest), and we fixed it (apt
+  upgrade + removing pip). I verified it locally with the same Trivy command
+  (`exit=0`) before pushing.
 - **Part 4 (lab):** I ran every command myself; it's all in the recording.
   Claude acted as a coach: it explained error messages and suggested what to
   inspect next. Several of its hypotheses about the reporter were **wrong**
