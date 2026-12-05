@@ -2344,3 +2344,33 @@ The connection to the server 127.0.0.1:44827 was refused - did you specify the r
 The connection to the server 127.0.0.1:44827 was refused - did you specify the right host or port?
 [?2004h]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ 
 Script done on 2026-12-05 02:50:39+00:00 [COMMAND_EXIT_CODE="0"]
+Script started on 2026-12-05 02:54:26+00:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="211" LINES="50"]
+./scenario.sh verify[?2004h]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ ./scenario.sh verify
+[?2004l==> verifying goal state in namespace debug-lab
+  [32mPASS[0m  migrate Job completed
+  [32mPASS[0m  deployment backend: 1/1 ready
+  [32mPASS[0m  deployment gateway: 1/1 ready
+  [32mPASS[0m  deployment worker: 1/1 ready
+  [31mFAIL[0m  deployment reporter: 0/1 ready
+  [32mPASS[0m  deployment metrics: 1/1 ready
+  [32mPASS[0m  no pods in CrashLoopBackOff
+  [32mPASS[0m  ServiceAccount debug-lab/reporter can list pods
+  [32mPASS[0m  backend answers on http://backend:8080/healthz
+  [32mPASS[0m  gateway /status reports backend=ok
+  [31mFAIL[0m  reporter /report does not return a pod count
+
+[31m2 check(s) failing[0m, 9 passing. Keep digging — every failure is a symptom.
+[?2004h]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ kubectl -n debug-lab run hdrtest --rm -i --restart=Never --image=curlimages/curl:8.11.1 --overrides='{"spec":{"serviceAccountName":"reporter"}}' --command -- sh -c 'S=/var/run/secrets/kubernetes.io/serviceaccount; for L in 1 100; do echo "== limit=$L"; curl -sS --http1.1 --cacert $S/ca.crt -H "Authorization: Bearer $(cat $S/token)" "https://kubernetes.default.svc/api/v1/namespaces/debug-lab/pods?limit=$L" -D - -o /dev/null | grep -iE "^HTTP|content-length|transfer-encoding|content-encoding"; done'
+[?2004l== limit=1
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+HTTP/1.1 200 OK
+Transfer-Encoding: chunked
+== limit=100
+HTTP/1.1 200 OK
+Transfer-Encoding: chunked
+pod "hdrtest" deleted from debug-lab namespace
+[?2004h]0;shiva@DESKTOP-7T71U2H: /mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[01;32mshiva@DESKTOP-7T71U2H[00m:[01;34m/mnt/c/Users/shiva_work/Documents/dev/eb-devops-takehome/lab[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-05 03:13:23+00:00 [COMMAND_EXIT_CODE="0"]
