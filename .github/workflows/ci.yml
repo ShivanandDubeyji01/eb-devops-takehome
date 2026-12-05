@@ -1,0 +1,55 @@
+# CI for the take-home: lint the chart and script, build the image (unit
+# tests run inside the build), and scan it with Trivy, failing on HIGH or
+# CRITICAL vulnerabilities that have a fix available.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only token: this workflow never writes to the repo.
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint chart and setup.sh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.22.1   # same version I tested with locally
+
+      - name: helm lint
+        run: helm lint chart
+
+      - name: Render with the grader's style of overrides
+        run: |
+          helm template demo chart --set replicaCount=3 --set config.appName=hello > rendered.yaml
+          grep -q 'replicas: 3' rendered.yaml
+          grep -q 'APP_NAME: "hello"' rendered.yaml
+
+      - name: shellcheck setup.sh
+        run: shellcheck setup.sh   # preinstalled on GitHub's Ubuntu runners
+
+  image:
+    name: Build and scan image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (the Dockerfile's test stage runs the unit tests)
+        run: docker build -t demo-service:ci service
+
+      # Trivy runs from its official image, pinned to a version, instead of a
+      # third-party GitHub Action. --ignore-unfixed: fail only on findings that
+      # have a fixed package available, i.e. things we can act on.
+      - name: Trivy scan (fail on HIGH/CRITICAL)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.70.0 image \
+            --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed \
+            --no-progress demo-service:ci

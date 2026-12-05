@@ -8,6 +8,7 @@
 | 4. Debug lab | `lab/` | 7 causes fixed, `verify` 9/11. Reporter still red, documented in `lab/FINDINGS.md` |
 | 5. Written question | `ANSWERS.md` | Done |
 | 6. This README | `README.md` | Done |
+| Bonus: CI | `.github/workflows/ci.yml` | helm lint + render check, shellcheck, docker build (runs tests), Trivy scan failing on HIGH/CRITICAL |
 
 Tested on: Windows 10 + WSL2 Ubuntu 26.04, Docker Desktop 4.101, kind v0.33.0
 (node image `kindest/node:v1.37.0`), kubectl v1.37.3, Helm v3.22.1.
@@ -62,6 +63,15 @@ kubectl -n demo patch configmap demo-demo-service --type merge -p '{"data":{"APP
 curl -H "Host: demo.local" http://localhost/             # "app": "patched" after ~30 s in my test
 ./setup.sh                                                # puts the chart's value back
 ```
+
+**CI (bonus):** `.github/workflows/ci.yml` runs on every push and PR:
+`helm lint`, a render check with the same kind of `--set` overrides the grader
+uses, `shellcheck setup.sh`, `docker build` (so the unit tests run), and a Trivy
+scan that fails on HIGH or CRITICAL findings. Two choices to know: Trivy runs from
+its official image pinned to `0.70.0` instead of a third-party Action (smaller
+supply-chain risk), and `--ignore-unfixed` makes it fail only on findings that
+have a fix available, so the pipeline flags things we can act on rather than
+staying red over base-image CVEs nobody can patch yet.
 
 Part 4: `cd lab && ./scenario.sh up && ./scenario.sh verify`. Details are in
 `lab/FINDINGS.md`, and the recording is `lab/part4-session.log`.
