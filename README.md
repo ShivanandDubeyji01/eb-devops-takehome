@@ -190,7 +190,8 @@ probe restarts healthy pods that are just slow, for example under load.
   with a test before moving on; those dead ends are in the recording and in
   FINDINGS. Claude drafted the FINDINGS write-up from my pasted outputs; I
   reviewed and edited it.
-- **Part 5 (`ANSWERS.md`):** written by me; Claude only reviewed the reasoning.
+- **Part 5 (`ANSWERS.md`):** Claude drafted it from points we discussed; I
+  reviewed it and checked that I can explain each step and risk myself.
 - **This README:** drafted with Claude from my notes and measurements, reviewed by me.
 
 **Time spent:** more than the suggested 3 hours, roughly 8 hours across Friday
